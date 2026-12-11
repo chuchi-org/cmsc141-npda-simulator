@@ -4,73 +4,53 @@ package model;
 import java.util.NoSuchElementException;
 
 public class SLLStack {
-	public SLLNode topNode;
-	public int size;
+	private SLLNode topNode;
+	private int size;
 	
+	/* default state of SLLStack */
 	public SLLStack() {
-		// default state of SLLStack
 		this.topNode = null;
 		this.size = 0;
 	}
 	
-	/** 
-	 * checks if SLLStack is empty
-	 * @return true or false depending if stack is empty
-	 */
-	public Boolean isEmpty() { return this.size == 0; }
+	/** @return true or false depending if stack is empty */
+	public Boolean isEmpty() { return size == 0; }
 	
+	/** @return how many items are on the stack */
+	public int checkSize() { return size; }
 	
-	/** 
-	 * checks if SLLStack is empty
-	 * @return the current size
-	 */
-	public int checkSize() { return this.size; }
-	
-		
-	/**
-	 * checks for the top item of the current stack
-	 * @return topNode's item
-	 */
+	/* checks for the top item of the current stack */
+	/** @return topNode's item without removing it */
 	public String top() {
-		if (this.isEmpty()) {
+		if (isEmpty()) {
 			throw new NoSuchElementException("stack is empty");
 		}
-		return this.topNode.getItem();
+		return topNode.getItem();
 	}
 	
-	
-	/**
-	 * sets the top node of the stack
-	 */
-	public void setTop(SLLNode newTop) {
-		this.topNode = newTop;
-	}
-	
-	/**
-	 * pushes a new item to the stack
-	 */
+	/* puts a new node on top that points at the old top */
 	public void push(String item) {
-		SLLNode newNode = new SLLNode(item);
-		newNode.setNext(this.topNode);	// set new node to point to old top node
-		this.topNode = newNode;
-		this.size++;
+		topNode = new SLLNode(item, topNode);
+		size++;
 	}
 	
-	
-	/**
-	 * gets the topmost item on the stack and returns its value
-	 * @return item
-	 */
+	/* removes and returns the top item; old nodes are left untouched */ 
 	public String pop() {
-		if (this.isEmpty()) {
+		if (isEmpty()) {
 			throw new NoSuchElementException("stack is empty");
 		}
 		
-		String  popItem  = this.topNode.getItem();
-		SLLNode nextNode = this.topNode.getNext();
-		this.topNode.setNext(null);
-		setTop(nextNode);
-		this.size--;
-		return popItem;
+		String item = topNode.getItem();
+		topNode 	= topNode.getNext();
+		size--;
+		return item;
+	}
+
+	/* new stack object over the same (never-changing) nodes, so it is cheap and safe */
+	public SLLStack copy() {
+		SLLStack c  = new SLLStack();
+		c.topNode	= this.topNode;
+		c.size		= this.size;
+		return c;
 	}
 }
