@@ -1,25 +1,39 @@
 // [FILENAME]: State.java
 package model;
 
-import java.util.Map;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.ArrayList;
+import java.util.Map;
 
 public class State {
-	public String name;
-	public Map<String, List<State>> transitions;
+	private final String name;
+	/* key = input symbol ("0", "1", or epsilon); value = all rules for that symbol */
+	private final Map<String, List<Transition>> next = new HashMap<>();
 	
+	// setter
 	public State(String name) {
 		this.name = name;
-		this.transitions = new HashMap<>();
+	}
+
+	// getter
+	public String getName() {
+		return name;
 	}
 	
-	
-	/**
-	 * add transition from this state to a target state given an input symbol
-	 */
-	public void addTransition(String symbol, State targetState) {
-		this.transitions.computeIfAbsent(symbol, k -> new ArrayList<>());
+	/** stores the rule itself */
+	public void addTransition(String symbol, Transition t) {
+		next.computeIfAbsent(symbol, k -> new ArrayList<>()).add(t);
+	}
+
+	/** spec's delta: rules for this symbol whose required stack top matches */
+	public List<Transition> delta(String symbol, String stackTop) {
+		List<Transition> result = new ArrayList<>();
+		for (Transition t : next.getOrDefault(symbol, List.of())) {
+			if (t.getStackTop().equals(stackTop)) {
+				result.add(t);
+			}
+		}
+		return result;
 	}
 }
