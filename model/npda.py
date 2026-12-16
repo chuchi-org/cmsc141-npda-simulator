@@ -96,15 +96,15 @@ class NPDA:
         if rest:                            # moves that eat one input symbol
             for p, Y in state.delta(rest[0], X):
                 out.append(self._step(p, rest[1:], stack, Y))
-            for p, Y in state.delta(EPSILON, X):
-                out.append(self._step(p, rest, stack, Y))
-            return out
+        for p, Y in state.delta(EPSILON, X):
+            out.append(self._step(p, rest, stack, Y))
+        return out
 
-    def _fmt(self, config) -> str {
-        state, rest, stack config
+    def _fmt(self, config) -> str:
+        state, rest, stack = config
         shown = stack.items[::-1] or ["(empty)"]        # top first
         return f"({state.name}, {rest or EPSILON}, {shown})"
-    }
+    
 
     def run(self, string: str):
         bad = [c for c in string if c not in self.sigma]
@@ -130,7 +130,7 @@ class NPDA:
             if len(stack.items) > self.MAX_STACK:
                 continue
 
-            for nxt in self.data(config):
+            for nxt in self.delta(config):
                 todo.append((nxt, path + (self._fmt(nxt),)))
 
         return False, []
