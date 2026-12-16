@@ -23,20 +23,25 @@ class NPDA:
         self.q:list[State] = deepcopy(q)            # one call, so links between states survive
         self.f:list[str] = list(f) if f else []     # names of the final states, None becomes an empty list
         self.start:State = self.find_start(start)
-        self.stack: Stack = Stack()         # Z0 on top
+        self.stack: Stack = Stack()                 # Z0 on top
         self._validate()
 
     def find_start(self, start:str|None) -> State:
         if not self.q:
+            # if `q` is empty
             raise ValueError("NPDA state list 'q' cannot be empty.")
 
         if start is None:
+            # if `q` is not empty but no start state specified,
+            # `start` = the state at index-0 of `q`
             return self.q[0]
 
         for state in self.q:
+            # iteratively look for a "start" state in `q`
             if state.name == start:
                 return state
 
+        # if `q` is empty, but "start" state is missing
         raise ValueError(f"Start state '{start}' was not found in 'q'.")
 
     def _validate(self) -> None:
