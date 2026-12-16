@@ -98,7 +98,7 @@ def _manual() -> None:
 def _testcases() -> None:
     print("test machine:")
     
-    for key, (name, *_rest) in SAMPLE.items():
+    for key, (name, *_rest) in SAMPLES.items():
         print(f"    [{key}] {name}")
     
     sample = SAMPLES.get(input("Choose: ").strip())
