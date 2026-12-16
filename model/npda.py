@@ -10,11 +10,12 @@ class NPDA:
     MAX_STACK = 1000                        # ceiling that stops runaway ε-loops that keep stacking
 
     def __init__(self,
-            q:list[State],                  # set of states
-            f:list[str],                    # set of final states
+            q:list[State],                  # list of states
+            f:list[str] | None,             # names of final states (None becomes [])
+            sigma:list[str] | None,         # default: DEFAULT_SIGMA = binary alphabet
+            *, # -------------------------- # everything below must be passed by name
             accept_by: str ,                # required: no default accepting method             
-            sigma:list[str] | None = None,
-            start:str | None = None
+            start:str|None = None
     ) -> None:
         if accept_by not in (EMPTY_STACK, FINAL_STATE):
             raise ValueError(f"accept_by must be '{EMPTY_STACK}' or '{FINAL_STATE}'.")
@@ -82,7 +83,7 @@ class NPDA:
     def _step(self, p: State, rest: str, stack: Stack, Y: list[str]):
         s = stack.copy()
         s.pop()
-        for sym in Y:
+        for sym in reversed(Y): # `Y` is reversed because SPECS say "leftmost is top"
             if sym != EPSILON:
                 s.push(sym)
 
