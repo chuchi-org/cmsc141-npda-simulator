@@ -14,13 +14,13 @@ class NPDA:
             f:list[str] | None,             # names of final states (None becomes [])
             sigma:list[str] | None,         # default: DEFAULT_SIGMA = binary alphabet
             *, # -------------------------- # everything below must be passed by name
-            accept_by: str ,                # required: no default accepting method             
+            accept_by: str,                # required: no default accepting method             
             start:str|None = None
     ) -> None:
         if accept_by not in (EMPTY_STACK, FINAL_STATE):
             raise ValueError(f"accept_by must be '{EMPTY_STACK}' or '{FINAL_STATE}'.")
         self.accept_by: str = accept_by
-        self.sigma:list[str] = list(DEFAULT_SIGMA)
+        self.sigma:list[str] = list(sigma) if sigma else list(DEFAULT_SIGMA)
         self.q:list[State] = deepcopy(q)            # one call, so links between states survive
         self.f:list[str] = list(f) if f else []     # names of the final states, None becomes an empty list
         self.start:State = self.find_start(start)
@@ -46,6 +46,13 @@ class NPDA:
         raise ValueError(f"Start state '{start}' was not found in 'q'.")
 
     def _validate(self) -> None:
+        if EPSILON in self.sigma:
+            raise ValueError("sigma must not contain the epsilon symbol.")
+        if len(set(self.sigma)) != len(self.sigma):
+            raise ValueError("sigma has duplicate symbols.")
+        if any(len(s) != 1 for s in self.sigma):
+            raise ValueError("every sigma symbol must be a single character.")
+
         names = {s.name for s in self.q}
 
         # mode and final states must agree

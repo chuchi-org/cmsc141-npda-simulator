@@ -46,7 +46,10 @@ def _read_machine() -> NPDA | None:
     states = {n: State(n) for n in names}
 
     start = input(f"Start state [{names[0]}]: ").strip() or names[0]
-    print(f"Alphabet: {list(DEFAULT_SIGMA)}")
+    
+    raw = input(f"Alphabet (space separated) [default: {' '.join(DEFAULT_SIGMA)}]: ").split()
+    sigma = raw or None                     # blank means use default
+    alphabet = sigma or list(DEFAULT_SIGMA) # used for checking transitions below
 
     mode = _ask_mode()
     if mode is None:
@@ -76,13 +79,18 @@ def _read_machine() -> NPDA | None:
         if src not in states or dst not in states:
             print("Unknown state name.")
             continue
-
         a = EPSILON if a in ("eps", EPSILON) else a
+
+        if a != EPSILON and a not in alphabet:
+            print(f"Symbol '{a}' is not in the alphabet {alphabet}.")
+            continue
+
         Y = [] if push == "-" else push.split(",")
         states[src].set_next(a, X, states[dst], Y)
 
     try:
-        return NPDA(q=list(states.values()), f=finals, accept_by=mode[1], start=start)
+        return NPDA(q=list(states.values()), f=finals, sigma=sigma,
+                    accept_by=mode[1], start=start)
 
     except ValueError as e:
         print("Could not build the machine: ", e)
